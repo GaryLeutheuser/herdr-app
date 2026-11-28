@@ -4341,6 +4341,11 @@ impl AppWindow {
         let active = window.is_window_active();
         if active != self.window_active {
             self.window_active = active;
+            // Terminal views are cached: draw them again so each reports the
+            // window's activation as a focus change to the core.
+            for t in self.terms.values() {
+                t.view.update(cx, |_, cx| cx.notify());
+            }
             if active {
                 self.sync(window, cx);
             } else {
